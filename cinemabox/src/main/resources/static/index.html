@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinemaBox - Hệ Thống Đặt Vé Xem Phim</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --badge-bg: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #000;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--border-color);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #1e1b4b 0%, #31104b 100%);
+            border: 1px solid #4338ca;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .banner h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .banner p {
+            color: var(--text-muted);
+            font-size: 14px;
+            max-width: 700px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: #000;
+            font-weight: 600;
+            border-color: var(--primary);
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .movie-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border-color: var(--primary);
+        }
+
+        .poster-placeholder {
+            height: 180px;
+            background: linear-gradient(45deg, #1e293b, #334155);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .movie-info {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .badge-genre {
+            background: #0284c7;
+            color: #fff;
+        }
+
+        .badge-rating {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .movie-extra {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .movie-actions {
+            margin-top: auto;
+        }
+
+        .status-box {
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            max-width: 500px;
+            width: 90%;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            🎬 CinemaBox
+        </div>
+        <div class="header-actions">
+            <a href="/h2-console" target="_blank" class="btn btn-outline">
+                🗄️ Mở H2 Console
+            </a>
+            <a href="/api/movies" target="_blank" class="btn btn-outline">
+                📄 API Movies (JSON)
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="banner">
+            <div>
+                <h2>🍿 Hệ thống Quản trị & Bán vé CinemaBox</h2>
+                <p>Giao diện kiểm thử trực quan kết nối trực tiếp với Spring Boot Backend (cổng 8080) và cơ sở dữ liệu H2 In-Memory.</p>
+            </div>
+            <div>
+                <button onclick="loadMovies()" class="btn">🔄 Làm mới dữ liệu</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterGenre('ALL', this)">Tất cả phim</button>
+            <button class="filter-btn" onclick="filterGenre('ACTION', this)">Hành Động (ACTION)</button>
+            <button class="filter-btn" onclick="filterGenre('DRAMA', this)">Tâm Lý (DRAMA)</button>
+            <button class="filter-btn" onclick="filterGenre('HORROR', this)">Kinh Dị (HORROR)</button>
+            <button class="filter-btn" onclick="filterGenre('ANIMATION', this)">Hoạt Hình (ANIMATION)</button>
+            <button class="filter-btn" onclick="filterGenre('COMEDY', this)">Hài Hước (COMEDY)</button>
+        </div>
+
+        <div id="movieContainer" class="movie-grid">
+            <div class="status-box">Đang tải dữ liệu phim từ API /api/movies...</div>
+        </div>
+    </div>
+
+    <!-- Modal Chi tiết -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="color: var(--primary);">Chi tiết phim</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody" style="font-size: 14px; line-height: 1.6; color: var(--text-muted);">
+                <!-- Nội dung chi tiết -->
+            </div>
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGenre = 'ALL';
+
+        async function loadMovies(genre = 'ALL') {
+            const container = document.getElementById('movieContainer');
+            container.innerHTML = '<div class="status-box">Đang tải danh sách phim...</div>';
+            
+            try {
+                let url = '/api/movies';
+                if (genre && genre !== 'ALL') {
+                    url += `?genre=${genre}`;
+                }
+                const res = await fetch(url);
+                if (!res.ok) {
+                    throw new Error(`Mã lỗi HTTP: ${res.status}`);
+                }
+                const movies = await res.json();
+                renderMovies(movies);
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="status-box" style="grid-column: 1 / -1; color: #f87171;">
+                        ⚠️ Không thể tải dữ liệu từ backend (${err.message}).<br>
+                        Vui lòng chắc chắn bạn đã nhấn <b>Run</b> file <code>CinemaBoxApplication.java</code> trên cổng 8080.
+                    </div>
+                `;
+            }
+        }
+
+        function renderMovies(movies) {
+            const container = document.getElementById('movieContainer');
+            if (!movies || movies.length === 0) {
+                container.innerHTML = '<div class="status-box" style="grid-column: 1 / -1;">Không có phim nào thuộc thể loại này.</div>';
+                return;
+            }
+
+            const emojis = ['🍿', '🎥', '🚀', '⚡', '🌟', '🎬', '🔥', '🦁'];
+
+            container.innerHTML = movies.map((m, idx) => {
+                const emoji = emojis[idx % emojis.length];
+                return `
+                    <div class="movie-card">
+                        <div class="poster-placeholder">
+                            <span>${emoji}</span>
+                        </div>
+                        <div class="movie-info">
+                            <h3 class="movie-title">${escapeHtml(m.title)}</h3>
+                            <div class="movie-meta">
+                                <span class="badge badge-genre">${m.genre}</span>
+                                <span class="badge badge-rating">${m.ageRating}</span>
+                                <span class="badge">⏱️ ${m.durationMin} phút</span>
+                            </div>
+                            <div class="movie-extra">
+                                📅 Khởi chiếu: ${m.releaseDate || 'N/A'}<br>
+                                🆔 Mã phim: #${m.id}
+                            </div>
+                            <div class="movie-actions">
+                                <button onclick="viewDetail(${m.id})" class="btn btn-outline" style="width: 100%; justify-content: center;">
+                                    🔍 Xem chi tiết API
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterGenre(genre, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentGenre = genre;
+            loadMovies(genre);
+        }
+
+        async function viewDetail(id) {
+            try {
+                const res = await fetch(`/api/movies/${id}`);
+                const data = await res.json();
+                document.getElementById('modalTitle').innerText = data.title;
+                document.getElementById('modalBody').innerHTML = `
+                    <p><b>Mã ID:</b> ${data.id}</p>
+                    <p><b>Thể loại:</b> ${data.genre}</p>
+                    <p><b>Thời lượng:</b> ${data.durationMin} phút</p>
+                    <p><b>Độ tuổi:</b> ${data.ageRating}</p>
+                    <p><b>Ngày phát hành:</b> ${data.releaseDate}</p>
+                    <br>
+                    <p><b>Dữ liệu JSON gốc trả về từ API:</b></p>
+                    <pre style="background:#0f172a; padding:10px; border-radius:6px; overflow:auto; color:#a5b4fc;">${JSON.stringify(data, null, 2)}</pre>
+                `;
+                document.getElementById('detailModal').classList.add('active');
+            } catch (e) {
+                alert('Không thể lấy chi tiết phim!');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Tải danh sách phim khi mở trang
+        loadMovies();
+    </script>
+</body>
+</html>
